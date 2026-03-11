@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TodoList Vue.js</title>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+    <style>
+        .completed {
+            text-decoration: line-through;
+            color: gray;
+            opacity: 60%;
+        }
+        .editable-text { 
+            cursor: pointer; 
+            user-select: none; 
+        }
+        .prio-basse { 
+            color: #2ecc71;
+             font-weight: bold; 
+        }
+        .prio-normale { 
+            color: #f39c12; 
+            font-weight: bold; 
+        }
+        .prio-haute { 
+            color: #e74c3c; 
+            font-weight: bold; 
+        }
+        .prio-tag {
+            margin-left: 10px; 
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <ul>
+            <li v-for ="item in items">
+                {{ item.tache }}
+            </li>
+        </ul>
+        <div>
+            <input type="text" v-model="newItem" @keyup.enter="addToList">
+            <button @click="addToList">Ajouter</button>
+        </div>
+        <ul>
+            TodoList
+            <li v-for="todo in list">
+                {{ todo }}
+            </li>
+        </ul>
+        
+        <br>
+        <br>
+        <br>
+        <br>
+
+        <div>
+            <input type="text" v-model="newItem2" @keyup.enter="addToList2">
+            <select v-model="newPriority">
+                <option value="Basse">Basse</option>
+                <option value="Normale">Normale</option>
+                <option value="Haute">Haute</option>
+            </select>
+            <button @click="addToList2">Ajouter</button>
+        </div>
+
+        <label for="filter">Filtrer l'affichage :</label>
+        <select v-model="filter" id="filter">
+            <option value="Toutes">Toutes</option>
+            <option value="À faire">En cours</option>
+            <option value="Terminées">Terminées</option>
+        </select>
+        <ul>
+            TodoList2
+            <p v-if="myObject.length === 0">Ajouter des tâches</p>
+            <template v-else>
+                <p v-if="remainingCount > 0">
+                    Il reste <strong>{{ remainingCount }}</strong> tâche(s) à faire.
+                </p>
+                <p v-else>
+                    Bravo ! Vous avez réalisé toutes vos tâches.
+                </p>
+
+                <li v-for="todo2 in filteredTasks" :class="{ completed: todo2.isDone }">
+                    <input v-if="editingId === todo2.id" 
+                           type="text" 
+                           v-model="todo2.text" 
+                           @keyup.enter="finishEdit" 
+                           @blur="finishEdit"
+                           v-focus> <span v-else 
+                          @dblclick="startEdit(todo2.id)" 
+                          class="editable-text">
+                        {{ todo2.text }}
+                    </span>
+
+                    | {{ todo2.isDone ? "Terminé" : "En cours"}} |
+                    <span class="prio-tag" :class="{
+                        'prio-basse': todo2.Priority === 'Basse',
+                        'prio-normale': todo2.Priority === 'Normale',
+                        'prio-haute': todo2.Priority === 'Haute'
+                    }">
+                        {{ todo2.Priority }}
+                    </span>
+                    
+                    <div>
+                        <button @click="todo2.isDone = !todo2.isDone" class="outline">
+                            {{ todo2.isDone ? 'Annuler' : 'Cocher' }}
+                        </button>
+                        <button @click="removeFromList(todo2)" class="secondary">Supprimer</button>
+                    </div>
+                </li>
+                <div>
+                    <button @click="removeAllFromList">Supprimer tout</button>
+                </div>
+            </template>
+        </ul>
+    </div>
+
+    <script>
+        const { createApp, ref } = Vue;
+        
+        createApp({
+            data() {
+                const items = ref([{tache:'Faire les course'}, {tache:'Appeler le médecin'}, {tache:'Réviser Vue.js'}])
+                return {
+                    items,
+                    list: ["Aprendre vue js"],
+                    newItem: "",
+                    newItem2: "",
+                    newPriority: "Normale",
+                    editingId: null,
+                    filter: "Toutes",
+                    myObject: [{
+                        id: Date.now(),
+                        text: "Apprendre Vue JS",
+                        isDone: false,
+                        Priority: "Normale"
+                    }]
+                };
+            },
+            directives: {
+                focus: {
+                    mounted(el) { el.focus(); }
+                }
+            },
+            methods: {
+                addToList() {
+                    if (this.newItem.trim() != "") {
+                        this.list.push(this.newItem);
+                        this.newItem = "";
+                    }
+                },
+                addToList2() {
+                    if (this.newItem2.trim() != "") {
+                        this.myObject.push({
+                            id: Date.now(),
+                            text: this.newItem2,
+                            isDone: false,
+                            Priority: this.newPriority
+                        });
+                        this.newItem2 = "";
+                        this.newPriority = "Normale";
+                    }
+                },
+                startEdit(id) {
+                    this.editingId = id;
+                },
+                finishEdit() {
+                    this.editingId = null;
+                },
+                removeFromList(index) {
+                    this.myObject.splice(index, 1);
+                },
+                removeAllFromList(index) {
+                    const confirmation = confirm("etes vous sur ?");
+                    if (confirmation) {
+                        this.myObject=[];
+                    }
+                }
+            },
+            computed: {
+                remainingCount() {
+                    return this.myObject.filter(todo => !todo.isDone).length;
+                },
+                filteredTasks() {
+                    if (this.filter === "À faire") {
+                        return this.myObject.filter(t => !t.isDone);
+                    } else if (this.filter === "Terminées") {
+                        return this.myObject.filter(t => t.isDone);
+                    }
+                    return this.myObject;
+                }
+            },
+            watch: {
+                myObject: {
+                    handler(newValue) {
+                        console.log("Nombre de tâches : " + newValue.length);
+                    },
+                    deep: true
+                }
+            }
+        }).mount('#app');
+    </script>
+</body>
+</html>

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TodoList Vue.js</title>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+    <style>
+        
+    </style>
+</head>
+<body>
+    <div id="app">
+        <h1 :id="id">{{ message.toUpperCase() }}</h1>
+        <p v-if="message.lenght %2 === 0">Pair</p>
+        <p v-else>Impair</p>
+        <ul>
+            <li v-for="number in list">
+                {{ number }}
+            </li>
+        </ul>
+        <p> {{ count }}</p>
+        <button v-on:click="increment">Incrémenter</button>
+
+        <img src="67.webp" alt="" v-if="count === 67">
+
+        <div>
+            <!-- <input type="text" :value="inputText" @input="onInput"> -->
+            <input type="text" v-model="inputText">
+            <p> {{ inputText }} </p>
+        </div>
+
+        <p>{{ countParity }}</p>
+    </div>
+
+    <script>
+        const { createApp } = Vue;
+        
+        createApp({
+            data() {
+                return {
+                    message: 'Hello World',
+                    id: 'title',
+                    list: [0,1,2,3,4],
+                    count: 0,
+                    inputText: "Hello"
+                }
+            },
+            methods: {
+                increment() {
+                    this.count++
+                },
+                onInput(event) {
+                    this.inputText = event.target.value
+                }, //pas besoin de cette fonction grace à v-model
+            },
+            watch: {
+                count(newValue) {
+                    if (newValue === 1) {
+                        alert("felicitation")
+                    }
+                }
+            },
+            computed: {
+                countParity() {
+                    return this.count % 2 === 0 ? "Pair" : "Impair";
+                }
+            }
+        }).mount('#app');
+    </script>
+</body>
+</html>
